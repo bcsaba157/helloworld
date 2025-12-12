@@ -1,0 +1,72 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.helloworld'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.helloworld"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+}
+
+// Custom task to execute system commands
+task runPythonScript(type: Exec) {
+    description = 'Runs a Python script during build'
+    group = 'custom'
+    
+    commandLine 'python', '-c', 'print("building")'
+    
+    // Optional: Set working directory
+    // workingDir = project.projectDir
+    
+    // Optional: Capture output
+    standardOutput = new ByteArrayOutputStream()
+    errorOutput = new ByteArrayOutputStream()
+    
+    doLast {
+        println "Python output: ${standardOutput.toString()}"
+        if (errorOutput.toString()) {
+            println "Python errors: ${errorOutput.toString()}"
+        }
+    }
+}
+
+// Hook the task into the build process (runs before assembleDebug)
+afterEvaluate {
+    tasks.named('assembleDebug').configure {
+        dependsOn 'runPythonScript'
+    }
+}
+
+// Alternative: Add to any existing task using doFirst or doLast
+tasks.named('preBuild').configure {
+    doLast {
+        exec {
+            commandLine 'python', '-c', 'print("pre-build step")'
+        }
+    }
+}
+
